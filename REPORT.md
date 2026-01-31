@@ -11,50 +11,53 @@ The business process covers the entire guest lifecycle from initial booking to d
 - **Payment**: Payment is handled by an external card system.
 
 ```mermaid
-bpmn
-    pool("Hotel Web Application")
-        lane("Guest")
-            start_event("Start Booking")
-            task("Specify Date and Room Type")
-            exclusive_gateway("User Registered?")
-            task("Register")
-            sub_process("Booking Process")
-            task("Review Booking")
-            end_event("Booking Completed")
+graph TD
+    subgraph Pool_Hotel [Hotel Web Application]
+        subgraph Lane_Guest [Guest]
+            StartBooking((Start Booking))
+            SpecifyDate[Specify Date and Room Type]
+            Registered{User Registered?}
+            Register[Register]
+            BookingProcess[[Booking Process]]
+            ReviewBooking[Review Booking]
+            BookingCompleted((Booking Completed))
             
-            start_event("Arrival")
-            task("Provide Booking ID")
+            Arrival((Arrival))
+            ProvideID[Provide Booking ID]
             
-            start_event("Departure")
-            task("Request Invoice")
-            end_event("Leave Hotel")
+            Departure((Departure))
+            RequestInvoice[Request Invoice]
+            LeaveHotel((Leave Hotel))
+        end
 
-        lane("System/Receptionist")
-            task("Retrieve User Data")
-            task("Generate Unique Booking Code")
-            task("Find Booking")
-            task("Check-in Guest")
-            task("Settle Payment")
-            task("Check Payment via Card System")
-            task("Print Invoice")
+        subgraph Lane_System [System / Receptionist]
+            RetrieveData[Retrieve User Data]
+            GenCode[Generate Unique Booking Code]
+            FindBooking[Find Booking]
+            CheckIn[Check-in Guest]
+            SettlePayment[Settle Payment]
+            CheckCard[Check Payment via Card System]
+            PrintInvoice[Print Invoice]
+        end
+    end
 
-    flow(start_event("Start Booking"), task("Specify Date and Room Type"))
-    flow(task("Specify Date and Room Type"), exclusive_gateway("User Registered?"))
-    flow(exclusive_gateway("User Registered?"), task("Retrieving User Data"), "Yes")
-    flow(exclusive_gateway("User Registered?"), task("Register"), "No")
-    flow(task("Register"), sub_process("Booking Process"))
-    flow(task("Retrieving User Data"), sub_process("Booking Process"))
-    flow(sub_process("Booking Process"), task("Generate Unique Booking Code"))
-    flow(task("Generate Unique Booking Code"), end_event("Booking Completed"))
+    StartBooking --> SpecifyDate
+    SpecifyDate --> Registered
+    Registered -- Yes --> RetrieveData
+    Registered -- No --> Register
+    Register --> BookingProcess
+    RetrieveData --> BookingProcess
+    BookingProcess --> GenCode
+    GenCode --> BookingCompleted
     
-    flow(start_event("Arrival"), task("Provide Booking ID"))
-    flow(task("Provide Booking ID"), task("Find Booking"))
-    flow(task("Find Booking"), task("Check-in Guest"))
+    Arrival --> ProvideID
+    ProvideID --> FindBooking
+    FindBooking --> CheckIn
     
-    flow(start_event("Departure"), task("Settle Payment"))
-    flow(task("Settle Payment"), task("Check Payment via Card System"))
-    flow(task("Check Payment via Card System"), task("Print Invoice"))
-    flow(task("Print Invoice"), end_event("Leave Hotel"))
+    Departure --> SettlePayment
+    SettlePayment --> CheckCard
+    CheckCard --> PrintInvoice
+    PrintInvoice --> LeaveHotel
 ```
 
 ## 3. Use Case Diagram and Analysis
@@ -64,10 +67,10 @@ The system identifies four primary actors: Guest, Receptionist, Manager, and the
 
 ```mermaid
 usecaseDiagram
-    actor "Guest" as g
-    actor "Receptionist" as r
-    actor "Manager" as m
-    actor "Payment System" as ps
+    actor Guest
+    actor Receptionist
+    actor Manager
+    actor PaymentSystem as "Payment System"
 
     package "Hotel Reservation System" {
         usecase "Book Room" as UC1
@@ -81,21 +84,21 @@ usecaseDiagram
         usecase "Print Invoice" as UC9
     }
 
-    g --> UC1
-    g --> UC2
-    g --> UC3
-    g --> UC4
+    Guest --> UC1
+    Guest --> UC2
+    Guest --> UC3
+    Guest --> UC4
     
-    r --> UC5
-    r --> UC6
-    r --> UC9
+    Receptionist --> UC5
+    Receptionist --> UC6
+    Receptionist --> UC9
     
-    m --> UC7
+    Manager --> UC7
     
-    UC1 ..> UC2 : <<include>> (if new)
+    UC1 ..> UC2 : <<include>>
     UC6 ..> UC8 : <<include>>
     UC6 ..> UC9 : <<extend>>
-    UC8 -- ps
+    UC8 -- PaymentSystem
 ```
 
 ### User Stories

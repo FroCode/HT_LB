@@ -4,10 +4,10 @@
 
 ```mermaid
 usecaseDiagram
-    actor "Guest" as g
-    actor "Receptionist" as r
-    actor "Manager" as m
-    actor "Payment System" as ps
+    actor Guest
+    actor Receptionist
+    actor Manager
+    actor PaymentSystem as "Payment System"
 
     package "Hotel Reservation System" {
         usecase "Book Room" as UC1
@@ -21,21 +21,21 @@ usecaseDiagram
         usecase "Print Invoice" as UC9
     }
 
-    g --> UC1
-    g --> UC2
-    g --> UC3
-    g --> UC4
+    Guest --> UC1
+    Guest --> UC2
+    Guest --> UC3
+    Guest --> UC4
     
-    r --> UC5
-    r --> UC6
-    r --> UC9
+    Receptionist --> UC5
+    Receptionist --> UC6
+    Receptionist --> UC9
     
-    m --> UC7
+    Manager --> UC7
     
-    UC1 ..> UC2 : <<include>> (if new)
+    UC1 ..> UC2 : <<include>>
     UC6 ..> UC8 : <<include>>
     UC6 ..> UC9 : <<extend>>
-    UC8 -- ps
+    UC8 -- PaymentSystem
 ```
 
 ## User Stories

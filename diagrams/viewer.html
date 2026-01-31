@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,11 +10,25 @@
         mermaid.initialize({ startOnLoad: true });
     </script>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
-        .diagram-container { margin-bottom: 50px; border: 1px solid #ddd; padding: 20px; border-radius: 8px; }
-        h2 { border-bottom: 2px solid #333; padding-bottom: 10px; }
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .diagram-container {
+            margin-bottom: 50px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        h2 {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
     </style>
 </head>
+
 <body>
     <h1>Hotel Reservation System Diagrams</h1>
     <p>This page renders the diagrams using Mermaid.js.</p>
@@ -21,176 +36,180 @@
     <div class="diagram-container">
         <h2>BPMN: Room Reservation and Renting</h2>
         <div class="mermaid">
-bpmn
-    pool("Hotel Web Application")
-        lane("Guest")
-            start_event("Start Booking")
-            task("Specify Date and Room Type")
-            exclusive_gateway("User Registered?")
-            task("Register")
-            sub_process("Booking Process")
-            task("Review Booking")
-            end_event("Booking Completed")
-            
-            start_event("Arrival")
-            task("Provide Booking ID")
-            
-            start_event("Departure")
-            task("Request Invoice")
-            end_event("Leave Hotel")
+            graph TD
+            subgraph Pool_Hotel [Hotel Web Application]
+            subgraph Lane_Guest [Guest]
+            StartBooking((Start Booking))
+            SpecifyDate[Specify Date and Room Type]
+            Registered{User Registered?}
+            Register[Register]
+            BookingProcess[[Booking Process]]
+            ReviewBooking[Review Booking]
+            BookingCompleted((Booking Completed))
 
-        lane("System/Receptionist")
-            task("Retrieve User Data")
-            task("Generate Unique Booking Code")
-            task("Find Booking")
-            task("Check-in Guest")
-            task("Settle Payment")
-            task("Check Payment via Card System")
-            task("Print Invoice")
+            Arrival((Arrival))
+            ProvideID[Provide Booking ID]
 
-    flow(start_event("Start Booking"), task("Specify Date and Room Type"))
-    flow(task("Specify Date and Room Type"), exclusive_gateway("User Registered?"))
-    flow(exclusive_gateway("User Registered?"), task("Retrieving User Data"), "Yes")
-    flow(exclusive_gateway("User Registered?"), task("Register"), "No")
-    flow(task("Register"), sub_process("Booking Process"))
-    flow(task("Retrieving User Data"), sub_process("Booking Process"))
-    flow(sub_process("Booking Process"), task("Generate Unique Booking Code"))
-    flow(task("Generate Unique Booking Code"), end_event("Booking Completed"))
-    
-    flow(start_event("Arrival"), task("Provide Booking ID"))
-    flow(task("Provide Booking ID"), task("Find Booking"))
-    flow(task("Find Booking"), task("Check-in Guest"))
-    
-    flow(start_event("Departure"), task("Settle Payment"))
-    flow(task("Settle Payment"), task("Check Payment via Card System"))
-    flow(task("Check Payment via Card System"), task("Print Invoice"))
-    flow(task("Print Invoice"), end_event("Leave Hotel"))
+            Departure((Departure))
+            RequestInvoice[Request Invoice]
+            LeaveHotel((Leave Hotel))
+            end
+
+            subgraph Lane_System [System / Receptionist]
+            RetrieveData[Retrieve User Data]
+            GenCode[Generate Unique Booking Code]
+            FindBooking[Find Booking]
+            CheckIn[Check-in Guest]
+            SettlePayment[Settle Payment]
+            CheckCard[Check Payment via Card System]
+            PrintInvoice[Print Invoice]
+            end
+            end
+
+            StartBooking --> SpecifyDate
+            SpecifyDate --> Registered
+            Registered -- Yes --> RetrieveData
+            Registered -- No --> Register
+            Register --> BookingProcess
+            RetrieveData --> BookingProcess
+            BookingProcess --> GenCode
+            GenCode --> BookingCompleted
+
+            Arrival --> ProvideID
+            ProvideID --> FindBooking
+            FindBooking --> CheckIn
+
+            Departure --> SettlePayment
+            SettlePayment --> CheckCard
+            CheckCard --> PrintInvoice
+            PrintInvoice --> LeaveHotel
         </div>
     </div>
 
     <div class="diagram-container">
         <h2>Use Case Diagram</h2>
         <div class="mermaid">
-usecaseDiagram
-    actor "Guest" as g
-    actor "Receptionist" as r
-    actor "Manager" as m
-    actor "Payment System" as ps
+            usecaseDiagram
+            actor Guest
+            actor Receptionist
+            actor Manager
+            actor PaymentSystem as "Payment System"
 
-    package "Hotel Reservation System" {
-        usecase "Book Room" as UC1
-        usecase "Register" as UC2
-        usecase "Change Booking" as UC3
-        usecase "Cancel Booking" as UC4
-        usecase "Check-in" as UC5
-        usecase "Check-out" as UC6
-        usecase "Generate Monthly Report" as UC7
-        usecase "Processing Payment" as UC8
-        usecase "Print Invoice" as UC9
-    }
+            package "Hotel Reservation System" {
+            usecase "Book Room" as UC1
+            usecase "Register" as UC2
+            usecase "Change Booking" as UC3
+            usecase "Cancel Booking" as UC4
+            usecase "Check-in" as UC5
+            usecase "Check-out" as UC6
+            usecase "Generate Monthly Report" as UC7
+            usecase "Processing Payment" as UC8
+            usecase "Print Invoice" as UC9
+            }
 
-    g --> UC1
-    g --> UC2
-    g --> UC3
-    g --> UC4
-    
-    r --> UC5
-    r --> UC6
-    r --> UC9
-    
-    m --> UC7
-    
-    UC1 ..> UC2 : <<include>> (if new)
-    UC6 ..> UC8 : <<include>>
-    UC6 ..> UC9 : <<extend>>
-    UC8 -- ps
+            Guest --> UC1
+            Guest --> UC2
+            Guest --> UC3
+            Guest --> UC4
+
+            Receptionist --> UC5
+            Receptionist --> UC6
+            Receptionist --> UC9
+
+            Manager --> UC7
+
+            UC1 ..> UC2 : <<include>>
+                UC6 ..> UC8 : <<include>>
+                    UC6 ..> UC9 : <<extend>>
+                        UC8 -- PaymentSystem
         </div>
     </div>
 
     <div class="diagram-container">
         <h2>Domain Diagram</h2>
         <div class="mermaid">
-classDiagram
-    class Hotel {
-    }
-    
-    class Room {
-        +int roomNumber
-        +boolean isOccupied
-    }
-    
-    class RoomType {
-        +string name
-        +int capacity
-        +string description
-    }
-    
-    class Booking {
-        +string bookingCode
-        +Date startDate
-        +Date endDate
-        +string status
-    }
-    
-    class Guest {
-        +string name
-        +string email
-        +boolean isRegistered
-    }
-    
-    class Invoice {
-        +float amount
-        +Date date
-    }
-    
-    class PaymentSystem {
-        +processPayment(amount)
-    }
+            classDiagram
+            class Hotel {
+            }
 
-    Hotel "1" -- "*" Room : contains
-    Room "*" -- "1" RoomType : has type
-    Booking "*" -- "1" Room : reserves
-    Booking "*" -- "1" Guest : made by
-    Invoice "1" -- "1" Booking : generated for
-    PaymentSystem ..> Invoice : settles
+            class Room {
+            +int roomNumber
+            +boolean isOccupied
+            }
+
+            class RoomType {
+            +string name
+            +int capacity
+            +string description
+            }
+
+            class Booking {
+            +string bookingCode
+            +Date startDate
+            +Date endDate
+            +string status
+            }
+
+            class Guest {
+            +string name
+            +string email
+            +boolean isRegistered
+            }
+
+            class Invoice {
+            +float amount
+            +Date date
+            }
+
+            class PaymentSystem {
+            +processPayment(amount)
+            }
+
+            Hotel "1" -- "*" Room : contains
+            Room "*" -- "1" RoomType : has type
+            Booking "*" -- "1" Room : reserves
+            Booking "*" -- "1" Guest : made by
+            Invoice "1" -- "1" Booking : generated for
+            PaymentSystem ..> Invoice : settles
         </div>
     </div>
 
     <div class="diagram-container">
         <h2>Sequence Diagram: Reservation</h2>
         <div class="mermaid">
-sequenceDiagram
-    participant Guest
-    participant Website
-    participant System
-    participant Database
+            sequenceDiagram
+            participant Guest
+            participant Website
+            participant System
+            participant Database
 
-    Guest->>Website: Select Date and Room Type
-    Website->>System: Check Availability
-    System->>Database: Query Available Rooms
-    Database-->>System: Return Availability
-    System-->>Website: Show Available Rooms
-    
-    Website->>Guest: Request Details / Login
-    alt Registered User
-        Guest->>Website: Login
-        Website->>System: Fetch User Data
-        System-->>Website: User Data
-    else New User
-        Guest->>Website: Enter Registration Details
-        Website->>System: Register User
-        System->>Database: Save New User
-    end
-    
-    Guest->>Website: Confirm Booking
-    Website->>System: Create Booking
-    System->>System: Generate Booking Code
-    System->>Database: Save Booking (Code, Dates, Details)
-    Database-->>System: Confirmation
-    System-->>Website: Booking Successful + Code
-    Website-->>Guest: Display Booking Code
+            Guest->>Website: Select Date and Room Type
+            Website->>System: Check Availability
+            System->>Database: Query Available Rooms
+            Database-->>System: Return Availability
+            System-->>Website: Show Available Rooms
+
+            Website->>Guest: Request Details / Login
+            alt Registered User
+            Guest->>Website: Login
+            Website->>System: Fetch User Data
+            System-->>Website: User Data
+            else New User
+            Guest->>Website: Enter Registration Details
+            Website->>System: Register User
+            System->>Database: Save New User
+            end
+
+            Guest->>Website: Confirm Booking
+            Website->>System: Create Booking
+            System->>System: Generate Booking Code
+            System->>Database: Save Booking (Code, Dates, Details)
+            Database-->>System: Confirmation
+            System-->>Website: Booking Successful + Code
+            Website-->>Guest: Display Booking Code
         </div>
     </div>
 
 </body>
+
 </html>
