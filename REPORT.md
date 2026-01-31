@@ -12,7 +12,7 @@ The business process covers the entire guest lifecycle from initial booking to d
 
 ```mermaid
 graph TD
-    subgraph Pool_Hotel [Hotel Web Application]
+    subgraph Hotel_App [Hotel Web Application]
         subgraph Lane_Guest [Guest]
             StartBooking((Start Booking))
             SpecifyDate[Specify Date and Room Type]
@@ -70,7 +70,7 @@ usecaseDiagram
     actor Guest
     actor Receptionist
     actor Manager
-    actor PaymentSystem as "Payment System"
+    actor "Payment System" as PS
 
     package "Hotel Reservation System" {
         usecase "Book Room" as UC1
@@ -95,10 +95,10 @@ usecaseDiagram
     
     Manager --> UC7
     
-    UC1 ..> UC2 : <<include>>
-    UC6 ..> UC8 : <<include>>
-    UC6 ..> UC9 : <<extend>>
-    UC8 -- PaymentSystem
+    UC1 ..> UC2 : include
+    UC6 ..> UC8 : include
+    UC6 ..> UC9 : extend
+    UC8 -- PS
 ```
 
 ### User Stories
@@ -116,8 +116,7 @@ The domain model represents the static structure, while the sequence diagram mod
 
 ```mermaid
 classDiagram
-    class Hotel {
-    }
+    class Hotel
     
     class Room {
         +int roomNumber

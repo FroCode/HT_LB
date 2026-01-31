@@ -4,8 +4,7 @@
 
 ```mermaid
 classDiagram
-    class Hotel {
-    }
+    class Hotel
     
     class Room {
         +int roomNumber

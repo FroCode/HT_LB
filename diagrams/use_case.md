@@ -7,7 +7,7 @@ usecaseDiagram
     actor Guest
     actor Receptionist
     actor Manager
-    actor PaymentSystem as "Payment System"
+    actor "Payment System" as PS
 
     package "Hotel Reservation System" {
         usecase "Book Room" as UC1
@@ -32,10 +32,10 @@ usecaseDiagram
     
     Manager --> UC7
     
-    UC1 ..> UC2 : <<include>>
-    UC6 ..> UC8 : <<include>>
-    UC6 ..> UC9 : <<extend>>
-    UC8 -- PaymentSystem
+    UC1 ..> UC2 : include
+    UC6 ..> UC8 : include
+    UC6 ..> UC9 : extend
+    UC8 -- PS
 ```
 
 ## User Stories

@@ -34,10 +34,10 @@
     <p>This page renders the diagrams using Mermaid.js.</p>
 
     <div class="diagram-container">
-        <h2>BPMN: Room Reservation and Renting</h2>
+        <h2>BPMN Flow (Process)</h2>
         <div class="mermaid">
             graph TD
-            subgraph Pool_Hotel [Hotel Web Application]
+            subgraph Hotel_App [Hotel Web Application]
             subgraph Lane_Guest [Guest]
             StartBooking((Start Booking))
             SpecifyDate[Specify Date and Room Type]
@@ -93,7 +93,7 @@
             actor Guest
             actor Receptionist
             actor Manager
-            actor PaymentSystem as "Payment System"
+            actor "Payment System" as PS
 
             package "Hotel Reservation System" {
             usecase "Book Room" as UC1
@@ -118,10 +118,10 @@
 
             Manager --> UC7
 
-            UC1 ..> UC2 : <<include>>
-                UC6 ..> UC8 : <<include>>
-                    UC6 ..> UC9 : <<extend>>
-                        UC8 -- PaymentSystem
+            UC1 ..> UC2 : include
+            UC6 ..> UC8 : include
+            UC6 ..> UC9 : extend
+            UC8 -- PS
         </div>
     </div>
 
@@ -129,8 +129,7 @@
         <h2>Domain Diagram</h2>
         <div class="mermaid">
             classDiagram
-            class Hotel {
-            }
+            class Hotel
 
             class Room {
             +int roomNumber
