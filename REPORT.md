@@ -12,52 +12,46 @@ The business process covers the entire guest lifecycle from initial booking to d
 
 ```mermaid
 graph TD
-    subgraph Hotel_App [Hotel Web Application]
-        subgraph Lane_Guest [Guest]
-            StartBooking((Start Booking))
-            SpecifyDate[Specify Date and Room Type]
-            Registered{User Registered?}
-            Register[Register]
-            BookingProcess[[Booking Process]]
-            ReviewBooking[Review Booking]
-            BookingCompleted((Booking Completed))
-            
-            Arrival((Arrival))
-            ProvideID[Provide Booking ID]
-            
-            Departure((Departure))
-            RequestInvoice[Request Invoice]
-            LeaveHotel((Leave Hotel))
-        end
-
-        subgraph Lane_System [System / Receptionist]
-            RetrieveData[Retrieve User Data]
-            GenCode[Generate Unique Booking Code]
-            FindBooking[Find Booking]
-            CheckIn[Check-in Guest]
-            SettlePayment[Settle Payment]
-            CheckCard[Check Payment via Card System]
-            PrintInvoice[Print Invoice]
-        end
-    end
-
-    StartBooking --> SpecifyDate
-    SpecifyDate --> Registered
-    Registered -- Yes --> RetrieveData
-    Registered -- No --> Register
-    Register --> BookingProcess
-    RetrieveData --> BookingProcess
-    BookingProcess --> GenCode
-    GenCode --> BookingCompleted
-    
-    Arrival --> ProvideID
-    ProvideID --> FindBooking
-    FindBooking --> CheckIn
-    
-    Departure --> SettlePayment
-    SettlePayment --> CheckCard
-    CheckCard --> PrintInvoice
-    PrintInvoice --> LeaveHotel
+subgraph Hotel_App [Hotel Web Application]
+subgraph Lane_Guest [Guest]
+StartBooking((Start Booking))
+SpecifyDate[Specify Date and Room Type]
+Registered{User Registered?}
+Register[Register]
+BookingProcess[[Booking Process]]
+ReviewBooking[Review Booking]
+BookingCompleted((Booking Completed))
+Arrival((Arrival))
+ProvideID[Provide Booking ID]
+Departure((Departure))
+RequestInvoice[Request Invoice]
+LeaveHotel((Leave Hotel))
+end
+subgraph Lane_System [System / Receptionist]
+RetrieveData[Retrieve User Data]
+GenCode[Generate Unique Booking Code]
+FindBooking[Find Booking]
+CheckIn[Check-in Guest]
+SettlePayment[Settle Payment]
+CheckCard[Check Payment via Card System]
+PrintInvoice[Print Invoice]
+end
+end
+StartBooking --> SpecifyDate
+SpecifyDate --> Registered
+Registered -- Yes --> RetrieveData
+Registered -- No --> Register
+Register --> BookingProcess
+RetrieveData --> BookingProcess
+BookingProcess --> GenCode
+GenCode --> BookingCompleted
+Arrival --> ProvideID
+ProvideID --> FindBooking
+FindBooking --> CheckIn
+Departure --> SettlePayment
+SettlePayment --> CheckCard
+CheckCard --> PrintInvoice
+PrintInvoice --> LeaveHotel
 ```
 
 ## 3. Use Case Diagram and Analysis
@@ -67,38 +61,32 @@ The system identifies four primary actors: Guest, Receptionist, Manager, and the
 
 ```mermaid
 usecaseDiagram
-    actor Guest
-    actor Receptionist
-    actor Manager
-    actor "Payment System" as PS
+actor Guest
+actor Receptionist
+actor Manager
+actor PaymentSystem
 
-    package "Hotel Reservation System" {
-        usecase "Book Room" as UC1
-        usecase "Register" as UC2
-        usecase "Change Booking" as UC3
-        usecase "Cancel Booking" as UC4
-        usecase "Check-in" as UC5
-        usecase "Check-out" as UC6
-        usecase "Generate Monthly Report" as UC7
-        usecase "Processing Payment" as UC8
-        usecase "Print Invoice" as UC9
-    }
-
-    Guest --> UC1
-    Guest --> UC2
-    Guest --> UC3
-    Guest --> UC4
-    
-    Receptionist --> UC5
-    Receptionist --> UC6
-    Receptionist --> UC9
-    
-    Manager --> UC7
-    
-    UC1 ..> UC2 : include
-    UC6 ..> UC8 : include
-    UC6 ..> UC9 : extend
-    UC8 -- PS
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Receptionist --> UC5
+Receptionist --> UC6
+Receptionist --> UC9
+Manager --> UC7
+usecase "Book Room" as UC1
+usecase "Register" as UC2
+usecase "Change Booking" as UC3
+usecase "Cancel Booking" as UC4
+usecase "Check-in" as UC5
+usecase "Check-out" as UC6
+usecase "Generate Monthly Report" as UC7
+usecase "Processing Payment" as UC8
+usecase "Print Invoice" as UC9
+UC1 ..> UC2 : include
+UC6 ..> UC8 : include
+UC6 ..> UC9 : extend
+UC8 -- PaymentSystem
 ```
 
 ### User Stories
@@ -116,82 +104,73 @@ The domain model represents the static structure, while the sequence diagram mod
 
 ```mermaid
 classDiagram
-    class Hotel
-    
-    class Room {
-        +int roomNumber
-        +boolean isOccupied
-    }
-    
-    class RoomType {
-        +string name
-        +int capacity
-        +string description
-    }
-    
-    class Booking {
-        +string bookingCode
-        +Date startDate
-        +Date endDate
-        +string status
-    }
-    
-    class Guest {
-        +string name
-        +string email
-        +boolean isRegistered
-    }
-    
-    class Invoice {
-        +float amount
-        +Date date
-    }
-    
-    class PaymentSystem {
-        +processPayment(amount)
-    }
-
-    Hotel "1" -- "*" Room : contains
-    Room "*" -- "1" RoomType : has type
-    Booking "*" -- "1" Room : reserves
-    Booking "*" -- "1" Guest : made by
-    Invoice "1" -- "1" Booking : generated for
-    PaymentSystem ..> Invoice : settles
+class Hotel {
+}
+class Room {
++int roomNumber
++boolean isOccupied
+}
+class RoomType {
++string name
++int capacity
++string description
+}
+class Booking {
++string bookingCode
++Date startDate
++Date endDate
++string status
+}
+class Guest {
++string name
++string email
++boolean isRegistered
+}
+class Invoice {
++float amount
++Date date
+}
+class PaymentSystem {
++processPayment(amount)
+}
+Hotel "1" -- "*" Room : contains
+Room "*" -- "1" RoomType : has type
+Booking "*" -- "1" Room : reserves
+Booking "*" -- "1" Guest : made by
+Invoice "1" -- "1" Booking : generated for
+PaymentSystem ..> Invoice : settles
 ```
 
 ### Sequence Diagram: Reservation Flow
 
 ```mermaid
 sequenceDiagram
-    participant Guest
-    participant Website
-    participant System
-    participant Database
-
-    Guest->>Website: Select Date and Room Type
-    Website->>System: Check Availability
-    System->>Database: Query Available Rooms
-    Database-->>System: Return Availability
-    System-->>Website: Show Available Rooms
-    
-    Website->>Guest: Request Details / Login
-    alt Registered User
-        Guest->>Website: Login
-        Website->>System: Fetch User Data
-        System-->>Website: User Data
-    else New User
-        Guest->>Website: Enter Registration Details
-        Website->>System: Register User
-        System->>Database: Save New User
-    end
-    
-    Guest->>Website: Confirm Booking
-    Website->>System: Create Booking
-    System->>System: Generate Booking Code
-    System->>Database: Save Booking (Code, Dates, Details)
-    Database-->>System: Confirmation
-    System-->>Website: Booking Successful + Code
-    Website-->>Guest: Display Booking Code
+participant Guest
+participant Website
+participant System
+participant Database
+Guest->>Website: Select Date and Room Type
+Website->>System: Check Availability
+System->>Database: Query Available Rooms
+Database-->>System: Return Availability
+System-->>Website: Show Available Rooms
+Website->>Guest: Request Details / Login
+alt Registered User
+Guest->>Website: Login
+Website->>System: Fetch User Data
+System-->>Website: User Data
+else New User
+Guest->>Website: Enter Registration Details
+Website->>System: Register User
+System->>Database: Save New User
+end
+Guest->>Website: Confirm Booking
+Website->>System: Create Booking
+System->>System: Generate Booking Code
+System->>Database: Save Booking (Code, Dates, Details)
+Database-->>System: Confirmation
+System-->>Website: Booking Successful + Code
+Website-->>Guest: Display Booking Code
 ```
 
 ## 5. Unit Tests (Triangle Function)

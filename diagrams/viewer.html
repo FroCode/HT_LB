@@ -46,15 +46,12 @@
             BookingProcess[[Booking Process]]
             ReviewBooking[Review Booking]
             BookingCompleted((Booking Completed))
-
             Arrival((Arrival))
             ProvideID[Provide Booking ID]
-
             Departure((Departure))
             RequestInvoice[Request Invoice]
             LeaveHotel((Leave Hotel))
             end
-
             subgraph Lane_System [System / Receptionist]
             RetrieveData[Retrieve User Data]
             GenCode[Generate Unique Booking Code]
@@ -65,7 +62,6 @@
             PrintInvoice[Print Invoice]
             end
             end
-
             StartBooking --> SpecifyDate
             SpecifyDate --> Registered
             Registered -- Yes --> RetrieveData
@@ -74,11 +70,9 @@
             RetrieveData --> BookingProcess
             BookingProcess --> GenCode
             GenCode --> BookingCompleted
-
             Arrival --> ProvideID
             ProvideID --> FindBooking
             FindBooking --> CheckIn
-
             Departure --> SettlePayment
             SettlePayment --> CheckCard
             CheckCard --> PrintInvoice
@@ -93,9 +87,16 @@
             actor Guest
             actor Receptionist
             actor Manager
-            actor "Payment System" as PS
+            actor PaymentSystem
 
-            package "Hotel Reservation System" {
+            Guest --> UC1
+            Guest --> UC2
+            Guest --> UC3
+            Guest --> UC4
+            Receptionist --> UC5
+            Receptionist --> UC6
+            Receptionist --> UC9
+            Manager --> UC7
             usecase "Book Room" as UC1
             usecase "Register" as UC2
             usecase "Change Booking" as UC3
@@ -105,23 +106,10 @@
             usecase "Generate Monthly Report" as UC7
             usecase "Processing Payment" as UC8
             usecase "Print Invoice" as UC9
-            }
-
-            Guest --> UC1
-            Guest --> UC2
-            Guest --> UC3
-            Guest --> UC4
-
-            Receptionist --> UC5
-            Receptionist --> UC6
-            Receptionist --> UC9
-
-            Manager --> UC7
-
             UC1 ..> UC2 : include
             UC6 ..> UC8 : include
             UC6 ..> UC9 : extend
-            UC8 -- PS
+            UC8 -- PaymentSystem
         </div>
     </div>
 
@@ -129,41 +117,35 @@
         <h2>Domain Diagram</h2>
         <div class="mermaid">
             classDiagram
-            class Hotel
-
+            class Hotel {
+            }
             class Room {
             +int roomNumber
             +boolean isOccupied
             }
-
             class RoomType {
             +string name
             +int capacity
             +string description
             }
-
             class Booking {
             +string bookingCode
             +Date startDate
             +Date endDate
             +string status
             }
-
             class Guest {
             +string name
             +string email
             +boolean isRegistered
             }
-
             class Invoice {
             +float amount
             +Date date
             }
-
             class PaymentSystem {
             +processPayment(amount)
             }
-
             Hotel "1" -- "*" Room : contains
             Room "*" -- "1" RoomType : has type
             Booking "*" -- "1" Room : reserves
@@ -181,13 +163,11 @@
             participant Website
             participant System
             participant Database
-
             Guest->>Website: Select Date and Room Type
             Website->>System: Check Availability
             System->>Database: Query Available Rooms
             Database-->>System: Return Availability
             System-->>Website: Show Available Rooms
-
             Website->>Guest: Request Details / Login
             alt Registered User
             Guest->>Website: Login
@@ -198,7 +178,6 @@
             Website->>System: Register User
             System->>Database: Save New User
             end
-
             Guest->>Website: Confirm Booking
             Website->>System: Create Booking
             System->>System: Generate Booking Code
