@@ -87,16 +87,8 @@
             actor Guest
             actor Receptionist
             actor Manager
-            actor PaymentSystem
+            actor "Payment System" as PS
 
-            Guest --> UC1
-            Guest --> UC2
-            Guest --> UC3
-            Guest --> UC4
-            Receptionist --> UC5
-            Receptionist --> UC6
-            Receptionist --> UC9
-            Manager --> UC7
             usecase "Book Room" as UC1
             usecase "Register" as UC2
             usecase "Change Booking" as UC3
@@ -106,10 +98,22 @@
             usecase "Generate Monthly Report" as UC7
             usecase "Processing Payment" as UC8
             usecase "Print Invoice" as UC9
+
+            Guest --> UC1
+            Guest --> UC2
+            Guest --> UC3
+            Guest --> UC4
+
+            Receptionist --> UC5
+            Receptionist --> UC6
+            Receptionist --> UC9
+
+            Manager --> UC7
+
             UC1 ..> UC2 : include
             UC6 ..> UC8 : include
             UC6 ..> UC9 : extend
-            UC8 -- PaymentSystem
+            UC8 -- PS
         </div>
     </div>
 
@@ -117,8 +121,7 @@
         <h2>Domain Diagram</h2>
         <div class="mermaid">
             classDiagram
-            class Hotel {
-            }
+            class Hotel
             class Room {
             +int roomNumber
             +boolean isOccupied
@@ -146,6 +149,7 @@
             class PaymentSystem {
             +processPayment(amount)
             }
+
             Hotel "1" -- "*" Room : contains
             Room "*" -- "1" RoomType : has type
             Booking "*" -- "1" Room : reserves
@@ -163,11 +167,13 @@
             participant Website
             participant System
             participant Database
+
             Guest->>Website: Select Date and Room Type
             Website->>System: Check Availability
             System->>Database: Query Available Rooms
             Database-->>System: Return Availability
             System-->>Website: Show Available Rooms
+
             Website->>Guest: Request Details / Login
             alt Registered User
             Guest->>Website: Login
@@ -178,6 +184,7 @@
             Website->>System: Register User
             System->>Database: Save New User
             end
+
             Guest->>Website: Confirm Booking
             Website->>System: Create Booking
             System->>System: Generate Booking Code

@@ -4,32 +4,36 @@
 
 ```mermaid
 usecaseDiagram
-actor Guest
-actor Receptionist
-actor Manager
-actor PaymentSystem
+    actor Guest
+    actor Receptionist
+    actor Manager
+    actor "Payment System" as PS
 
-Guest --> UC1
-Guest --> UC2
-Guest --> UC3
-Guest --> UC4
-Receptionist --> UC5
-Receptionist --> UC6
-Receptionist --> UC9
-Manager --> UC7
-usecase "Book Room" as UC1
-usecase "Register" as UC2
-usecase "Change Booking" as UC3
-usecase "Cancel Booking" as UC4
-usecase "Check-in" as UC5
-usecase "Check-out" as UC6
-usecase "Generate Monthly Report" as UC7
-usecase "Processing Payment" as UC8
-usecase "Print Invoice" as UC9
-UC1 ..> UC2 : include
-UC6 ..> UC8 : include
-UC6 ..> UC9 : extend
-UC8 -- PaymentSystem
+    usecase "Book Room" as UC1
+    usecase "Register" as UC2
+    usecase "Change Booking" as UC3
+    usecase "Cancel Booking" as UC4
+    usecase "Check-in" as UC5
+    usecase "Check-out" as UC6
+    usecase "Generate Monthly Report" as UC7
+    usecase "Processing Payment" as UC8
+    usecase "Print Invoice" as UC9
+
+    Guest --> UC1
+    Guest --> UC2
+    Guest --> UC3
+    Guest --> UC4
+    
+    Receptionist --> UC5
+    Receptionist --> UC6
+    Receptionist --> UC9
+    
+    Manager --> UC7
+    
+    UC1 ..> UC2 : include
+    UC6 ..> UC8 : include
+    UC6 ..> UC9 : extend
+    UC8 -- PS
 ```
 
 ## User Stories
